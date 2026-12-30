@@ -10,7 +10,7 @@ Run these commands once in Bash with Azure CLI, signed in to the intended subscr
 
 ```bash
 set -euo pipefail
-repo=OWNER/REPOSITORY
+subject='repo:shamustastic@372482137/daytrayd@1518241942:environment:production'
 group=daytrayd-production
 scope=$(az group create -n "$group" -l eastus2 --query id -o tsv)
 client=$(az ad app create --display-name daytrayd-actions --query appId -o tsv)
@@ -18,7 +18,7 @@ principal=$(az ad sp create --id "$client" --query id -o tsv)
 az ad app federated-credential create --id "$client" --parameters "{
   \"name\":\"github-production\",
   \"issuer\":\"https://token.actions.githubusercontent.com\",
-  \"subject\":\"repo:$repo:environment:production\",
+  \"subject\":\"$subject\",
   \"audiences\":[\"api://AzureADTokenExchange\"]
 }"
 az role assignment create --assignee-object-id "$principal" --assignee-principal-type ServicePrincipal \
@@ -27,6 +27,8 @@ echo "AZURE_CLIENT_ID=$client"
 echo "AZURE_RESOURCE_GROUP=$group"
 az account show --query '{AZURE_SUBSCRIPTION_ID:id,AZURE_TENANT_ID:tenantId}'
 ```
+
+If Azure login fails with `AADSTS700213`, compare the `subject claim` in the GitHub Actions login log with the existing `github-production` credential in Entra. Verify the owner, repository and environment before updating the credential. Preserve both numeric IDs exactly as logged. Re-run the failed job after saving the change.
 
 Ensure Microsoft.Web, Microsoft.Storage, Microsoft.Insights and Microsoft.OperationalInsights are registered in the subscription. Register Microsoft.CognitiveServices before enabling AI. The workflow uses the group-scoped identity via GitHub OIDC and retrieves the static site deployment token at runtime.
 
