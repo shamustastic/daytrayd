@@ -1,0 +1,17 @@
+{
+  "name": "daytrayd",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test api/test/*.test.js",
+    "check": "node --check api/src/functions.js && node --check web/app.js"
+  },
+  "dependencies": {
+    "@azure/functions": "^4.7.2",
+    "@azure/storage-blob": "^12.26.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "api/src/functions.js"
+}

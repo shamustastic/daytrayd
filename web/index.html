@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An experimental daily market ideas journal. Not investment advice.">
+  <title>Daytrayd — A clearer view of the day</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#today" aria-label="Daytrayd home"><span class="brand-mark">d<span>.</span></span><span>daytrayd</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#today" data-page="today">Today</a>
+        <a href="#yesterday" data-page="yesterday">Yesterday</a>
+        <a href="#history" data-page="history">History</a>
+      </nav>
+      <a id="mode-switch" class="mode-switch" href="?demo=1#today">View sample data</a>
+    </div>
+  </header>
+
+  <main>
+    <div id="sample-banner" class="sample-banner" role="status" hidden>
+      <strong>Sample data</strong>
+      <span>Everything on these pages is fictional, including symbols, prices, dates, and results.</span>
+    </div>
+    <div class="hero">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-line"></span> THE DAILY BRIEF <span class="eyebrow-separator">/</span> US EQUITIES</div>
+        <h1 id="page-title">A little perspective<br>before the <em>bell.</em></h1>
+        <p id="page-description" class="hero-copy">Twenty market ideas, a closer look at the data, and an honest record of what happened next.</p>
+      </div>
+      <div class="hero-aside"><span>THE MARKET, IN CONTEXT</span><strong>01 <span>/</span> 20</strong><small>Ideas, not instructions.</small></div>
+    </div>
+
+    <section class="notice" aria-label="Risk disclosure">
+      <span class="notice-icon" aria-hidden="true">!</span>
+      <p><strong>A note before we begin.</strong> This is an experimental, AI-assisted journal for educational purposes, not investment advice. Ideas can be wrong, prices can be incomplete, and trading can result in losses.</p>
+    </section>
+
+    <section class="content" aria-labelledby="section-title">
+      <div class="section-header">
+        <div><p class="section-kicker" id="section-kicker">THE DAILY LIST</p><h2 id="section-title">Today’s ideas</h2></div>
+        <p class="updated" id="updated" aria-live="polite"></p>
+      </div>
+      <div id="status" role="status" aria-live="polite"></div>
+      <div id="content"></div>
+    </section>
+  </main>
+  <footer>
+    <div><a class="footer-brand" href="#today">daytrayd<span>.</span></a><p>A little context goes a long way.</p></div>
+    <div class="footer-copy">AI can make mistakes. Past results do not predict future returns.<br><span id="footer-prices">Prices are IEX-only, not official consolidated market prices.</span></div>
+  </footer>
+</body>
+</html>
