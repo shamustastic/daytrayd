@@ -1,0 +1,136 @@
+name: Azure CI and deployment
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check && npm test
+      - name: Compile infrastructure and package production files
+        run: |
+          mkdir -p release/function/api
+          az bicep build --file infra/main.bicep --outfile release/template.json
+          npm prune --omit=dev
+          cp -r node_modules package*.json host.json release/function/
+          cp -r api/src release/function/api/
+          cp -r web release/
+          cd release/function
+          zip -qr ../function.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: |
+            release/template.json
+            release/function.zip
+            release/web/
+          retention-days: 7
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.AUTO_DEPLOY == 'true')
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: azure-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Provision Azure resources
+        id: infra
+        env:
+          KEY: ${{ secrets.ALPACA_API_KEY }}
+          SECRET: ${{ secrets.ALPACA_API_SECRET }}
+          ENABLED: ${{ vars.ENABLE_SCHEDULER || 'false' }}
+          MODEL: ${{ vars.MODEL_NAME }}
+          VERSION: ${{ vars.MODEL_VERSION }}
+          REGION: ${{ vars.MODEL_LOCATION }}
+          PROMPT: ${{ vars.IDEAS_PROMPT }}
+          REVISION: ${{ vars.IDEAS_PROMPT_VERSION || 'default-v1' }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$MODEL" || "$ENABLED" == true ]]; then
+            : "${MODEL:?Set MODEL_NAME}" "${VERSION:?Set MODEL_VERSION}"
+          fi
+          if [[ "$ENABLED" == true ]]; then
+            : "${KEY:?Missing Alpaca key}" "${SECRET:?Missing Alpaca secret}"
+          fi
+          [[ "$ENABLED" == true || "$ENABLED" == false ]]
+          params=$(mktemp)
+          trap 'rm -f "$params"' EXIT
+          jq -n '{
+            alpacaKey: {value: env.KEY}, alpacaSecret: {value: env.SECRET},
+            enableScheduler: {value: (env.ENABLED == "true")},
+            modelName: {value: env.MODEL}, modelVersion: {value: env.VERSION},
+            guidance: {value: env.PROMPT}, promptVersion: {value: env.REVISION}
+          } + (if env.REGION == "" then {} else {modelLocation: {value: env.REGION}} end)' > "$params"
+          az deployment group create -g "$GROUP" -n "release-$GITHUB_RUN_ID" \
+            --template-file template.json --parameters "@$params" \
+            --query properties.outputs -o json > outputs.json
+          jq -er '.appName.value' outputs.json > /dev/null
+          jq -r 'to_entries[] | "\(.key)=\(.value.value)"' outputs.json >> "$GITHUB_OUTPUT"
+      - uses: Azure/functions-action@v1
+        with:
+          app-name: ${{ steps.infra.outputs.appName }}
+          package: function.zip
+          remote-build: false
+      - name: Verify API and configure static site
+        id: site
+        env:
+          API: ${{ steps.infra.outputs.apiBase }}
+          APP: ${{ steps.infra.outputs.appName }}
+          ORIGIN: ${{ steps.infra.outputs.webOrigin }}
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 12 --retry-all-errors --retry-delay 10 --max-time 30 \
+            -H "Origin: $ORIGIN" -D headers "$API/history" | jq -e 'type == "array"'
+          grep -Fi "access-control-allow-origin: $ORIGIN" headers
+          printf "window.DAYTRAYD_API_BASE = '%s';\n" "$API" > web/config.js
+          token=$(az staticwebapp secrets list -g "$GROUP" -n "$APP" --query properties.apiKey -o tsv)
+          echo "::add-mask::$token"
+          echo "token=$token" >> "$GITHUB_OUTPUT"
+      - uses: Azure/static-web-apps-deploy@v1
+        with:
+          action: upload
+          azure_static_web_apps_api_token: ${{ steps.site.outputs.token }}
+          app_location: web
+          skip_app_build: true
+          skip_api_build: true
+          production_branch: main
+      - name: Verify published configuration
+        env:
+          SITE: ${{ steps.infra.outputs.webOrigin }}
+        run: |
+          for attempt in {1..18}; do
+            if curl -fsS --max-time 15 "$SITE/config.js?$GITHUB_RUN_ID" | cmp - web/config.js; then
+              echo "Published $SITE" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1

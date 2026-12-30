@@ -61,7 +61,11 @@ The timer only acts in the windows above. To avoid unexpected paid AI calls, lea
 
 ## Azure setup
 
-These are manual instructions, not a deployment that has already occurred. Check prices, quotas, eligibility, and licenses before creating anything. Azure budgets and alerts are **not hard spending limits**.
+Use the [GitHub Actions deployment guide](docs/deployment.md) for automated builds, Azure provisioning and releases. The scheduler defaults to disabled. No database is deployed.
+
+### Manual setup
+
+Check prices, quotas, eligibility, and licenses before creating anything. Azure budgets and alerts are **not hard spending limits**.
 
 1. Create a Function App running the Node.js 24 v4 programming model, and a storage account for its host and private `daytrayd` blob container. The configured `AzureWebJobsStorage` must support the Functions timer trigger and Blob Storage connection-string access. Use a current supported hosting plan; check its current charges and free grants.
 2. Obtain authorized Alpaca paper-account API credentials with access to IEX bars, the calendar, and news. Verify the rights to display derived data and link to news publicly. Enable an Azure OpenAI deployment that supports Chat Completions, JSON-object response format, and `max_tokens`; confirm access, cost, quotas, and usage terms.
