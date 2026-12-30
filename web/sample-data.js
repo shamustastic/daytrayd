@@ -28,7 +28,7 @@ const outcomes = [
   ...Array(9).fill('winner'),
   ...Array(7).fill('loser'),
   ...Array(2).fill('flat'),
-  ...Array(2).fill('unknown')
+  ...Array(2).fill('loser')
 ];
 
 const yesterdayPicks = makePicks('2026-03-12').map((pick, index) => {
@@ -48,10 +48,19 @@ const yesterday = {
   results: { counts, evaluatedAt: '2026-03-13T20:30:00Z' }
 };
 
+function sampleSession(date, winners, offset) {
+  const picks = yesterdayPicks.map(({ symbol, open }, i) => {
+    const winner = (i + offset) % yesterdayPicks.length < winners;
+    const move = (i % 5 + 1) * 0.25;
+    return { symbol, open, close: open + (winner ? move : -move), result: winner ? 'winner' : 'loser' };
+  });
+  return { date, picks, total: picks.length, counts: { winner: winners, loser: picks.length - winners, flat: 0, unknown: 0 } };
+}
+
 const history = [
-  { date: yesterday.date, total: yesterdayPicks.length, counts },
-  { date: '2026-03-12', total: 20, counts: { winner: 8, loser: 10, flat: 1, unknown: 1 } },
-  { date: '2026-03-11', total: 20, counts: { winner: 12, loser: 6, flat: 2, unknown: 0 } }
+  { date: yesterday.date, total: yesterdayPicks.length, counts, picks: yesterdayPicks },
+  sampleSession('2026-03-12', 8, 4),
+  sampleSession('2026-03-11', 12, 9)
 ];
 
 export function getSampleData(page) {

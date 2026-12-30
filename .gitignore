@@ -3,3 +3,5 @@ local.settings.json
 .env
 .DS_Store
 web/material.bundle.js
+.marketstack.json
+.marketstack.json.tmp

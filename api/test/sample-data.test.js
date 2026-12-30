@@ -23,6 +23,10 @@ test('sample pages contain fictional picks and consistent result counts', () => 
   assert.deepEqual(history[0].counts, counts);
   assert.equal(history[0].date, yesterday.date);
   for (const session of history) {
+    assert.equal(new Set(session.picks.map(pick => pick.symbol)).size, 20);
+    for (const [result, count] of Object.entries(session.counts)) {
+      assert.equal(session.picks.filter(pick => pick.result === result).length, count);
+    }
     assert.equal(Object.values(session.counts).reduce((sum, count) => sum + count, 0), session.total);
   }
 });

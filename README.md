@@ -56,7 +56,7 @@ Create `local.settings.json` in the project root (never commit it), and fill in 
 
 Start Azurite separately if using `UseDevelopmentStorage=true`, then run `func start` from the project root. In a separate terminal, use a static web server; for example, with Python 3 installed, run `python -m http.server 8000 --directory web` and open `http://localhost:8000`. The default frontend API address is `http://localhost:7071/api`. With no published data, the site deliberately displays an empty state. The Yesterday view requires a working Alpaca calendar connection.
 
-To explore without credentials, start only the static web server and select **View sample data**, or open `http://localhost:8000/?demo=1`. All three pages then show clearly labeled fictional data without contacting the API. Select **View live data** to return to the normal live-data behavior; sample data is never saved as real results.
+On localhost, if the API cannot be reached, the frontend opens labeled sample mode. Use `?demo=0` to require live data and see connection errors. To explore without credentials, start only the static web server and select **View sample data**, or open `http://localhost:8000/?demo=1`. All three pages then show clearly labeled fictional data without contacting the API. Select **View live data** to return to the normal live-data behavior; sample data is never saved as real results.
 
 The timer only acts in the windows above. To avoid unexpected paid AI calls, leave its credentials unset until deliberately enabling it. An HTTP error or a failed timer invocation is logged by the Functions host.
 
@@ -82,3 +82,11 @@ Do not expose market-data or AI secrets to browsers. The app uses IEX and does n
 The candidate list and output validation live in `api/src/core.js`; data adapters and the baseline system prompt live in `api/src/providers.js`. The optional `IDEAS_PROMPT` supplies additional guidance without removing baseline constraints. Historical snapshots contain the selected model/deployment and prompt version; input snapshots also include the guidance.
 
 Tests use the Node test runner and simulated provider responses; they do not call paid services. They cover daylight-saving transitions, the deadline, holidays, early closes, missing and flat outcomes, provider request/response shapes, and output validation. Live provider integration, entitlements, deployment, and public-data redistribution must still be verified with your own accounts.
+
+## Local Marketstack preview (Node 24)
+
+Put `MARKETSTACK_API_KEY=your_key` in the ignored root `.env` file. Run `npm run marketstack` and open http://127.0.0.1:8001/#history. No Azure, Alpaca or AI credentials are needed.
+
+The first run requests 42 calendar days through yesterday Eastern for the first 20 symbols in the candidate list. The [Marketstack API](https://marketstack.com/documentation) counts each symbol separately. Budget 20 of the [free plan's 100 monthly requests](https://marketstack.com/pricing/) per import. Restarts and page loads reuse the ignored local snapshot. Stop the server and run `npm run marketstack -- --refresh` to replace it explicitly. A failed import preserves the previous snapshot.
+
+Use this only for private noncommercial development. These are fixed watchlist results, not historical AI selections. The production scheduler, news and calendar still use Alpaca. Keep the snapshot and .env out of deployment packages.

@@ -39,13 +39,13 @@ app.http('history', {
     const today = easternParts().date;
     const dates = (await listDates('picks')).filter(date => date < today);
     const history = await Promise.all(dates.map(async date => {
-      const result = await readJson(resultsPath(date));
-      const picks = await readJson(picksPath(date));
+      const { picks, results } = await combined(date);
       return {
         date,
-        total: picks.picks.length,
-        counts: result?.counts || { winner: 0, loser: 0, flat: 0, unknown: picks.picks.length },
-        evaluatedAt: result?.evaluatedAt || null
+        total: picks.length,
+        picks: picks.map(({ symbol, result, open, close }) => ({ symbol, result, open, close })),
+        counts: results?.counts || { winner: 0, loser: 0, flat: 0, unknown: picks.length },
+        evaluatedAt: results?.evaluatedAt || null
       };
     }));
     return { jsonBody: history };

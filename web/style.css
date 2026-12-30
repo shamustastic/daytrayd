@@ -60,10 +60,9 @@ h3 {margin:0;font-size:20px;letter-spacing:-.4px}
 .sources a {color:#255d46;text-underline-offset:3px;font-size:14px}
 .badge,.total {display:inline-block;border-radius:30px;font-size:12px;font-weight:650;padding:4px 12px;text-transform:capitalize}
 .badge {margin-bottom:4px}
-.total,.flat,.unknown {background:#eff2ee;color:#45574d}
 .winner {background:#def3e4;color:#18593b}
 .loser {background:#fce7e4;color:#8c342b}
-.summary {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+.summary {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
 .summary-item {border-radius:14px;padding:14px 6px;text-align:center;font-size:12px}
 .summary-item strong {display:block;font-size:23px;margin-top:4px}
 .updated,.hero-copy,.section-kicker,.eyebrow,.status,nav a {color:#52695a}
@@ -94,6 +93,48 @@ footer{border-top:1px solid var(--line);padding:36px max(36px,calc((100vw - 1148
   footer {padding:30px 16px;flex-direction:column}
   .footer-copy {text-align:left}
 }
-@media(max-width:380px) {
-  .summary {grid-template-columns:repeat(2,1fr)}
+
+.history-stats {display:grid;grid-template-columns:repeat(4,1fr);margin:20px 0;background:white;border:1px solid var(--line);border-radius:14px;padding:18px 0}
+.history-stats div {padding:0 20px;font-size:12px;color:#52695a}
+.history-stats div + div {border-left:1px solid var(--line)}
+.history-stats strong {display:block;margin-top:5px;font-size:26px;color:var(--ink)}
+.history-stats div:nth-child(2) strong {color:#186443}
+.history-stats div:nth-child(3) strong {color:#983c34}
+.history,.prices {width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.history {table-layout:fixed}
+.history th,.session td {text-align:left;padding:12px 8px;border-bottom:1px solid var(--line)}
+.history thead th {color:#52695a;font-size:11px;text-transform:uppercase;letter-spacing:1px}
+.history>thead th:first-child {width:144px}
+.history>thead th:nth-child(2) {width:100px}
+.day-toggle {background:none;border:0;font:inherit;font-weight:650;padding:8px 0;cursor:pointer}
+.day-toggle::before {content:'›';display:inline-block;margin-right:9px;color:#557765;font-size:17px}
+.day-toggle[aria-expanded=true]::before {transform:rotate(90deg)}
+.day-toggle:hover {text-decoration:underline}
+.session small {display:block;color:#52695a}
+.session td:nth-child(2) {font-weight:750;font-size:17px}
+.rate-bar {height:5px;margin-top:6px;border-radius:4px;background:linear-gradient(to right,#39835c var(--wins),#d98176 var(--wins))}
+.session td:last-child {border-left:1px solid var(--line)}
+.outcomes {display:flex;flex-wrap:wrap;gap:4px;position:relative;padding-left:24px;min-height:25px;align-items:center}
+.outcomes strong {position:absolute;left:0;color:#52695a;font-size:12px}
+.tile {min-width:40px;padding:7px 4px;text-align:center;border-radius:5px;font-size:10px;font-weight:700;cursor:help}
+.tile.winner {background:#c6ebd3;color:#104b30}
+.tile.loser {background:#ffd5d1;color:#84251e}
+.prices {background:white}
+.prices td,.prices th {padding:8px;text-align:right;border-bottom:1px solid var(--line)}
+.prices th:first-child {text-align:left}
+@media(max-width:760px) {
+  .history-stats {grid-template-columns:1fr 1fr;row-gap:16px}
+  .history-stats div {padding:0 12px}
+  .history,.history>tbody,.history>tbody>tr:not(.session):not([hidden]),.history>tbody>tr>td {display:block}
+  .history>thead {display:none}
+  .session {display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding:8px 0}
+  .session td {padding:6px;border:none}
+  .session td:nth-child(2) {text-align:right}
+  .session td:nth-child(2)::before {content:'Win rate ';font-size:11px;color:#52695a}
+  .rate-bar {width:94px;margin-left:auto}
+  .outcomes {padding:0;align-items:flex-start}
+  .outcomes strong {position:static;width:100%;margin-bottom:4px}
+  .session td:nth-child(3) strong::before {content:'Winners · '}
+  .session td:last-child strong::before {content:'Losers · '}
+  .prices td,.prices th {padding:7px 3px;font-size:11px}
 }
