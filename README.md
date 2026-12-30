@@ -27,6 +27,7 @@ Requirements: Node.js 24 (or another Azure Functions-supported Node version), Az
 
 ```powershell
 npm install
+npm run build
 npm test
 npm run check
 ```

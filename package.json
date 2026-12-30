@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "esbuild ui/material.js --bundle --format=esm --minify --outfile=web/material.bundle.js",
     "test": "node --test api/test/*.test.js",
     "check": "node --check api/src/functions.js && node --check web/app.js"
   },
@@ -13,5 +14,9 @@
   "engines": {
     "node": ">=20"
   },
-  "main": "api/src/functions.js"
+  "main": "api/src/functions.js",
+  "devDependencies": {
+    "@material/web": "^2.5.0",
+    "esbuild": "^0.28.2"
+  }
 }

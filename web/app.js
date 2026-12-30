@@ -8,17 +8,17 @@ if (isSample) document.querySelector('#footer-prices').textContent = 'Sample sym
 
 const pages = {
   today: {
-    title: 'A little perspective<br>before the <em>bell.</em>',
+    title: 'A little perspective before the <em>bell.</em>',
     description: 'Twenty market ideas, a closer look at the data, and an honest record of what happened next.',
     kicker: 'THE DAILY LIST', heading: 'Today’s ideas'
   },
   yesterday: {
-    title: 'The day, in<br><em>hindsight.</em>',
+    title: 'The day, in <em>hindsight.</em>',
     description: 'A look back at the previous session’s ideas and how their prices moved.',
     kicker: 'THE FOLLOW-THROUGH', heading: 'Yesterday’s results'
   },
   history: {
-    title: 'Keeping an<br>honest <em>record.</em>',
+    title: 'Keeping an honest <em>record.</em>',
     description: 'A session-by-session view of the outcomes, including the days that didn’t go to plan.',
     kicker: 'THE TRACK RECORD', heading: 'Past sessions'
   }
@@ -48,11 +48,19 @@ function showStatus(message, error = false) {
 function summary(counts) {
   const wrapper = element('div', 'summary');
   for (const [label, key] of [['Winners', 'winner'], ['Losers', 'loser'], ['Flat', 'flat'], ['Unknown', 'unknown']]) {
-    const item = element('div', 'summary-item');
+    const item = element('div', 'summary-item ' + key);
     item.append(element('span', '', label), element('strong', '', String(counts[key])));
     wrapper.append(item);
   }
   return wrapper;
+}
+
+function appendCard(list, className) {
+  const item = element('li');
+  const card = element('md-outlined-card', className);
+  item.append(card);
+  list.append(item);
+  return card;
 }
 
 function renderIdeas(data, isYesterday) {
@@ -70,12 +78,14 @@ function renderIdeas(data, isYesterday) {
   } else {
     content.append(element('p', 'reason', data.dataLimitations));
   }
+  const list = element('ol', 'cards');
+  content.append(list);
   data.picks.forEach((pick, index) => {
-    const row = element('article', 'idea');
+    const row = appendCard(list, 'idea');
     const number = element('div', 'number', String(index + 1).padStart(2, '0'));
-    const symbol = element('div', 'symbol', pick.symbol);
+    const symbol = element('h3', 'symbol', pick.symbol);
     symbol.append(element('small', '', isSample ? 'FICTIONAL SYMBOL' : 'US EQUITY'));
-    const detail = element('div');
+    const detail = element('div', 'detail');
     detail.append(element('p', 'reason', pick.reason));
     if (pick.market?.headlines?.length) {
       const sources = element('div', 'sources');
@@ -104,8 +114,9 @@ function renderIdeas(data, isYesterday) {
       market.append(element('strong', '', price(pick.market?.previousClose)));
       market.append(document.createTextNode(`${isSample ? 'Sample' : 'Previous IEX'} close · ${pick.market?.previousSession || 'date unavailable'}`));
     }
-    row.append(number, symbol, detail, market);
-    content.append(row);
+    const heading = element('div', 'card-heading');
+    heading.append(number, symbol, market);
+    row.append(heading, detail);
   });
 }
 
@@ -114,17 +125,14 @@ function renderHistory(data) {
   content.append(element('p', 'reason', isSample
     ? 'Fictional session results. Flat and missing prices are counted separately.'
     : 'IEX daily-bar open vs. close. Flat and missing prices are counted separately. IEX prices are not official consolidated prices.'));
-  const table = element('div', 'history-table');
-  const header = element('div', 'history-row header');
-  for (const text of ['Session', 'Ideas', 'Winners', 'Losers', 'Flat', 'Unknown']) header.append(element('span', '', text));
-  table.append(header);
+  const list = element('ul', 'cards');
   for (const day of data) {
-    const row = element('div', 'history-row');
-    row.append(element('strong', '', formatDate(day.date)), element('span', '', String(day.total)));
-    for (const key of ['winner', 'loser', 'flat', 'unknown']) row.append(element('span', '', String(day.counts[key])));
-    table.append(row);
+    const card = appendCard(list, 'session');
+    const heading = element('div', 'card-heading');
+    heading.append(element('h3', '', formatDate(day.date)), element('span', 'total', day.total + ' ideas'));
+    card.append(heading, summary(day.counts));
   }
-  content.append(table);
+  content.append(list);
 }
 
 async function navigate() {
