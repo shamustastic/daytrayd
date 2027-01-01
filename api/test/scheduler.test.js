@@ -4,7 +4,7 @@ import { runScheduler } from '../src/scheduler.js';
 
 function harness(now) {
   const data = new Map();
-  const candidates = Array.from({ length: 20 }, (_, i) => ({ symbol: `S${i}` }));
+  const candidates = Array.from({ length: 18 }, (_, i) => ({ symbol: `S${i}` }));
   const deps = {
     readJson: async path => data.get(path) || null,
     writeJson: async (path, value, onlyIfAbsent) => {
@@ -26,8 +26,8 @@ test('publishes exactly once before 9 and preserves inputs', async () => {
   const { deps, data } = harness(now);
   assert.match(await runScheduler(deps, now), /Published/);
   const picks = data.get('picks/2026-11-27.json');
-  assert.equal(picks.picks.length, 20);
-  assert.equal(data.get(picks.inputPath).candidates.length, 20);
+  assert.equal(picks.picks.length, 18);
+  assert.equal(data.get(picks.inputPath).candidates.length, 18);
   assert.equal(await runScheduler(deps, now), 'nothing to do');
 });
 
@@ -50,8 +50,8 @@ test('respects early close and retries unknowns without losing known results', a
   assert.equal(await runScheduler(deps, new Date('2026-11-27T18:15:00Z')), 'waiting for session close');
   deps.dailyBars = async () => ({ S0: { t: '2026-11-27T05:00:00Z', o: 10, c: 11 } });
   await runScheduler(deps, new Date('2026-11-27T18:30:00Z'));
-  assert.deepEqual(data.get(`results/${date}.json`).counts, { winner: 1, loser: 0, flat: 0, unknown: 19 });
+  assert.deepEqual(data.get(`results/${date}.json`).counts, { winner: 1, loser: 0, flat: 0, unknown: 17 });
   deps.dailyBars = async () => ({ S1: { t: '2026-11-27T05:00:00Z', o: 10, c: 9 } });
   await runScheduler(deps, new Date('2026-11-27T18:45:00Z'));
-  assert.deepEqual(data.get(`results/${date}.json`).counts, { winner: 1, loser: 1, flat: 0, unknown: 18 });
+  assert.deepEqual(data.get(`results/${date}.json`).counts, { winner: 1, loser: 1, flat: 0, unknown: 16 });
 });

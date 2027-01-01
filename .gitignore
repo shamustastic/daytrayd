@@ -5,3 +5,4 @@ local.settings.json
 web/material.bundle.js
 .marketstack.json
 .marketstack.json.tmp
+.research/

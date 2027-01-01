@@ -138,3 +138,15 @@ footer{border-top:1px solid var(--line);padding:36px max(36px,calc((100vw - 1148
   .session td:last-child strong::before {content:'Losers · '}
   .prices td,.prices th {padding:7px 3px;font-size:11px}
 }
+
+.group-filters {display:flex;flex-wrap:wrap;gap:7px;margin:20px 0 14px}
+.group-filters button {border:1px solid #cfd9cc;background:transparent;border-radius:24px;padding:10px 15px;cursor:pointer;font-size:13px;font-weight:600}
+.group-filters button:hover {background:#e8efde}
+.group-filters button[aria-pressed=true] {background:var(--ink);color:white;border-color:var(--ink)}
+.group-title {font:400 26px Georgia,serif;margin:32px 0 0}
+.group-title + .cards {margin-top:14px}
+.symbol small {font-size:13px;letter-spacing:0}
+.detail .reason + .reason {margin-top:8px;font-size:13px}
+@media(max-width:600px) {
+  .group-filters button {font-size:12px;padding:9px 10px}
+}

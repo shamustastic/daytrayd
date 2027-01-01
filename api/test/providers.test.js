@@ -35,11 +35,11 @@ test('provider adapters use historical IEX data, previous sessions, news and val
         ]])), next_page_token: null
       };
     } else if (url.pathname === '/v1beta1/news') {
-      data = { news: [{ symbols: ['AAPL'], headline: 'A headline', source: 'Example', created_at: '2026-06-08T11:00:00Z', url: 'https://example.com' }] };
+      data = { news: [{ symbols: ['ANT'], headline: 'A headline', source: 'Example', created_at: '2026-06-08T11:00:00Z', url: 'https://example.com' }] };
     } else {
       const request = JSON.parse(options.body);
       assert.equal(request.response_format.type, 'json_object');
-      data = { choices: [{ message: { content: JSON.stringify({ ideas: SYMBOLS.slice(0, 20).map(symbol => ({ symbol, reason: 'Uncertain historical trend.' })) }) } }] };
+      data = { choices: [{ message: { content: JSON.stringify({ ideas: SYMBOLS.map(symbol => ({ symbol, reason: 'Uncertain historical trend.' })) }) } }] };
     }
     return { ok: true, json: async () => data };
   };
@@ -48,8 +48,8 @@ test('provider adapters use historical IEX data, previous sessions, news and val
   assert.equal(candidates[0].previousSession, '2026-06-05');
   assert.equal(candidates[0].history.length, 1);
   assert.equal(candidates[0].headlines.length, 1);
-  assert.equal((await generateIdeas(candidates)).length, 20);
-  const bars = await dailyBars('2026-06-08', ['AAPL']);
-  assert.equal(bars.AAPL.c, 12);
+  assert.equal((await generateIdeas(candidates)).length, 18);
+  const bars = await dailyBars('2026-06-08', ['ANT']);
+  assert.equal(bars.ANT.c, 12);
   assert.ok(calls.some(url => url.pathname.includes('/chat/completions')));
 });

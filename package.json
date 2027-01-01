@@ -6,7 +6,10 @@
     "build": "esbuild ui/material.js --bundle --format=esm --minify --outfile=web/material.bundle.js",
     "test": "node --test api/test/*.test.js",
     "check": "node --check api/src/functions.js && node --check web/app.js",
-    "marketstack": "npm run build && node --env-file-if-exists=.env scripts/marketstack.js"
+    "marketstack": "npm run build && node --env-file-if-exists=.env scripts/marketstack.js",
+    "replay:sample": "node scripts/replay-sample.js",
+    "marketstack:intraday": "node --env-file-if-exists=.env scripts/marketstack-intraday.js",
+    "forecast": "node --env-file-if-exists=.env scripts/forecast.js"
   },
   "dependencies": {
     "@azure/functions": "^4.7.2",

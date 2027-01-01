@@ -23,7 +23,8 @@ jobs:
       - run: npm run check && npm test
       - name: Compile infrastructure and package production files
         run: |
-          mkdir -p release/function/api
+          mkdir -p release/function/api release/function/web
+          cp web/watchlist.js release/function/web/
           az bicep build --file infra/main.bicep --outfile release/template.json
           npm prune --omit=dev
           cp -r node_modules package*.json host.json release/function/

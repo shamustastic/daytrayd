@@ -1,3 +1,4 @@
+import { groups, watchlist } from './watchlist.js';
 import { getSampleData } from './sample-data.js';
 
 const localPreview = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
@@ -6,13 +7,13 @@ const marketstack = localPreview && window.MARKETSTACK_PREVIEW && !isSample;
 const modeSwitch = document.querySelector('#mode-switch');
 modeSwitch.textContent = isSample ? (window.MARKETSTACK_PREVIEW ? 'View Marketstack' : 'View live data') : 'View sample data';
 document.querySelector('#sample-banner').hidden = !isSample;
-if (isSample) document.querySelector('#footer-prices').textContent = 'Sample symbols and prices are fictional.';
+if (isSample) document.querySelector('#footer-prices').textContent = 'Sample prices and results are fictional.';
 
 const pages = {
   today: {
-    title: 'A little perspective before the <em>bell.</em>',
-    description: 'Twenty market ideas, a closer look at the data, and an honest record of what happened next.',
-    kicker: 'THE DAILY LIST', heading: 'Today’s ideas'
+    title: 'The companies behind <em>AI.</em>',
+    description: 'Follow 18 companies from AI models to the chips, power and cooling that make them possible.',
+    kicker: 'THREE GROUPS · SIX COMPANIES EACH', heading: 'AI watchlist'
   },
   yesterday: {
     title: 'The day, in <em>hindsight.</em>',
@@ -30,13 +31,13 @@ const $ = selector => document.querySelector(selector);
 if (marketstack) {
   $('#sample-banner').hidden = false;
   $('#sample-banner strong').textContent = 'Marketstack preview';
-  $('#sample-banner span').textContent = 'Saved daily prices for 20 fixed symbols. These are watchlist results, not AI predictions.';
+  $('#sample-banner span').textContent = 'Saved daily prices for 18 AI-related stocks. These are watchlist results, not AI predictions.';
   $('#footer-prices').textContent = 'Marketstack end-of-day prices · Local development only';
   $('nav [data-page="today"]').textContent = 'Watchlist';
   $('nav [data-page="yesterday"]').textContent = 'Latest session';
-  Object.assign(pages.today, { title: 'Marketstack watchlist', description: 'Last saved prices for the development watchlist.', kicker: 'MARKETSTACK', heading: 'Watchlist' });
+  pages.today.kicker = 'MARKETSTACK · DAILY CLOSES';
   Object.assign(pages.yesterday, { title: 'Latest saved session', description: 'Open and close prices for the fixed watchlist.', heading: 'Session results' });
-  Object.assign(pages.history, { title: 'Watchlist history', description: 'Daily open-to-close results for the same 20 symbols.', kicker: 'MARKETSTACK' });
+  Object.assign(pages.history, { title: 'Watchlist history', description: 'Daily open-to-close results for the same 18 companies.', kicker: 'MARKETSTACK' });
 }
 const element = (tag, className, text) => {
   const node = document.createElement(tag);
@@ -96,15 +97,25 @@ function renderIdeas(data, isYesterday) {
   } else {
     content.append(element('p', 'reason', data.dataLimitations));
   }
-  const list = element('ol', 'cards');
-  content.append(list);
-  data.picks.forEach((pick, index) => {
+  const bySymbol = new Map(data.picks.map(pick => [pick.symbol, pick]));
+  let index = 0;
+  for (const group of groups) {
+    const members = watchlist.filter(c => c.group === group.name && bySymbol.has(c.symbol));
+    if (!members.length) continue;
+    const list = element('ol', 'cards');
+    const heading = element('h3', 'group-title', group.name);
+    content.append(heading, list);
+    for (const company of members) addCard(list, bySymbol.get(company.symbol), company);
+  }
+
+  function addCard(list, pick, company) {
     const row = appendCard(list, 'idea');
-    const number = element('div', 'number', String(index + 1).padStart(2, '0'));
+    const number = element('div', 'number', String(++index).padStart(2, '0'));
     const symbol = element('h3', 'symbol', pick.symbol);
-    symbol.append(element('small', '', isSample ? 'FICTIONAL SYMBOL' : 'US EQUITY'));
+    symbol.append(element('small', '', company.name));
     const detail = element('div', 'detail');
-    detail.append(element('p', 'reason', pick.reason));
+    detail.append(element('p', 'reason', company.role));
+    if (!marketstack) detail.append(element('p', 'reason', pick.reason));
     if (pick.market?.headlines?.length) {
       const sources = element('div', 'sources');
       pick.market.headlines.forEach(item => {
@@ -136,7 +147,7 @@ function renderIdeas(data, isYesterday) {
     const heading = element('div', 'card-heading');
     heading.append(number, symbol, market);
     row.append(heading, detail);
-  });
+  }
 }
 
 function winRate(wins, losses) {
@@ -231,6 +242,32 @@ function renderHistory(data) {
     (isSample || marketstack ? '' : ' IEX daily prices may differ from consolidated prices.')));
 }
 
+function renderWatchlist(data, page) {
+  const content = $('#content');
+  const filters = element('div', 'group-filters');
+  const buttons = ['All 18', ...groups.map(group => group.name)].map((label, index) => {
+    const button = element('button', '', label);
+    button.onclick = () => {
+      for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
+      content.replaceChildren(filters);
+      const selected = new Set(watchlist.filter(c => !index || c.group === label).map(c => c.symbol));
+      const filterDay = day => ({ ...day, picks: day.picks.filter(pick => selected.has(pick.symbol)) });
+      if (page === 'history') {
+        const days = data.map(filterDay).filter(day => day.picks.length);
+        if (days.length) renderHistory(days);
+        else content.append(element('p', 'reason', 'No sessions for this group yet.'));
+      } else {
+        const day = filterDay(data);
+        if (day.picks.length) renderIdeas(day, page === 'yesterday');
+        else content.append(element('p', 'reason', 'No data for this group yet.'));
+      }
+    };
+    return button;
+  });
+  filters.append(...buttons);
+  buttons[0].click();
+}
+
 async function navigate() {
   const modeUrl = new URL(location.href);
   if (isSample && localPreview) modeUrl.searchParams.set('demo', '0');
@@ -280,8 +317,7 @@ async function navigate() {
       return;
     }
     showStatus('');
-    if (page === 'history') renderHistory(data);
-    else renderIdeas(data, page === 'yesterday');
+    renderWatchlist(data, page);
   } catch (error) {
     if ((location.hash.slice(1) || 'today') !== page) return;
     console.error('Unable to load Daytrayd data:', error);

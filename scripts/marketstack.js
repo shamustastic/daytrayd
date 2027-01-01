@@ -1,8 +1,9 @@
 import { createServer } from 'node:http';
-import { existsSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { importMarketstack, previewPages } from '../api/src/marketstack.js';
 
-const cache = '.marketstack.json';
+const cache = '.research/ai18.json';
+mkdirSync('.research', { recursive: true });
 if (!existsSync(cache) || process.argv.includes('--refresh')) {
   try {
     const snapshot = await importMarketstack(process.env.MARKETSTACK_API_KEY);
@@ -16,7 +17,7 @@ if (!existsSync(cache) || process.argv.includes('--refresh')) {
 const pages = previewPages(JSON.parse(readFileSync(cache, 'utf8')));
 const assets = new Map([
   ['/', 'text/html'], ['/style.css', 'text/css'], ['/app.js', 'text/javascript'],
-  ['/sample-data.js', 'text/javascript'], ['/material.bundle.js', 'text/javascript']
+  ['/watchlist.js', 'text/javascript'], ['/sample-data.js', 'text/javascript'], ['/material.bundle.js', 'text/javascript']
 ]);
 createServer((req, res) => {
   if (req.headers.host !== '127.0.0.1:8001') return res.writeHead(403).end();

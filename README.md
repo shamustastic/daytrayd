@@ -7,7 +7,7 @@ The site has Today, Yesterday (the previous market session), and History views. 
 ## What works and what is not configured
 
 - Azure Functions runs the scheduler and serves three read-only JSON endpoints. Private Azure Blob Storage stores snapshots and results.
-- Alpaca's IEX feed supplies historical daily bars; Alpaca news supplies recent headlines. The universe is a fixed list of 50 liquid symbols, not the entire market. AI ranks 20 candidates using up to 10 previous-session bars and available headlines.
+- Alpaca's IEX feed supplies historical daily bars; Alpaca news supplies recent headlines. The fixed AI watchlist in `web/watchlist.js` covers six AI model and application companies, six chipmakers and six infrastructure providers. AI reviews all 18 companies using up to 10 previous-session bars and available headlines.
 - **Social and cultural trends are not implemented.** The site discloses this; they are not inferred or fabricated. Premarket prices are not included.
 - IEX represents one exchange. Its daily-bar open and close are **not official consolidated US opening and closing prices**, and results can differ from other sources. Daily-bar eligibility rules also apply. A winner has a higher IEX daily close than open; a loser has a lower close; unchanged is flat and unavailable is unknown.
 - Azure OpenAI and market-data credentials are not included. Azure OpenAI is generally paid; this project does **not** provision services, subscribe to paid plans, or enforce a spending cap. Free credits and tiers may be limited or unavailable. Without credentials, the application cannot produce real picks.
@@ -15,7 +15,7 @@ The site has Today, Yesterday (the previous market session), and History views. 
 
 ## How scheduling works
 
-The timer wakes every 15 minutes using UTC and checks the time in `America/New_York`, including daylight-saving changes. On a market session, generation is attempted at 8:15, 8:30, and 8:45 AM Eastern until one valid set of exactly 20 ideas is published. Generation that finishes at or after 9 AM is rejected. Delivery by 9 AM is a target, **not a guarantee**: cold starts, service failures, network delays, or publication latency can prevent it.
+The timer wakes every 15 minutes using UTC and checks the time in `America/New_York`, including daylight-saving changes. On a market session, generation is attempted at 8:15, 8:30, and 8:45 AM Eastern until one valid set of all 18 watchlist companies is published. Generation that finishes at or after 9 AM is rejected. Delivery by 9 AM is a target, **not a guarantee**: cold starts, service failures, network delays, or publication latency can prevent it.
 
 Alpaca's market calendar determines holidays and the scheduled close, including early closes. Results are attempted on the first timer run at least 20 minutes after close and retried through 8 PM Eastern if prices are unknown. Known results are retained on retry. Failures are logged and surfaced as missing/unknown data, not fabricated. A complete failure or outage beyond these windows requires manual operational recovery; there is no automatic multi-day backfill.
 
@@ -87,6 +87,6 @@ Tests use the Node test runner and simulated provider responses; they do not cal
 
 Put `MARKETSTACK_API_KEY=your_key` in the ignored root `.env` file. Run `npm run marketstack` and open http://127.0.0.1:8001/#history. No Azure, Alpaca or AI credentials are needed.
 
-The first run requests 42 calendar days through yesterday Eastern for the first 20 symbols in the candidate list. The [Marketstack API](https://marketstack.com/documentation) counts each symbol separately. Budget 20 of the [free plan's 100 monthly requests](https://marketstack.com/pricing/) per import. Restarts and page loads reuse the ignored local snapshot. Stop the server and run `npm run marketstack -- --refresh` to replace it explicitly. A failed import preserves the previous snapshot.
+The first run caches prices in `.research/ai18.json` and requests 42 calendar days through yesterday Eastern for the 18 AI watchlist symbols. The [Marketstack API](https://marketstack.com/documentation) counts each symbol separately. Budget 18 of the [free plan's 100 monthly requests](https://marketstack.com/pricing/) per import. Restarts and page loads reuse the ignored local snapshot. Stop the server and run `npm run marketstack -- --refresh` to replace it explicitly. A failed import preserves the previous snapshot.
 
 Use this only for private noncommercial development. These are fixed watchlist results, not historical AI selections. The production scheduler, news and calendar still use Alpaca. Keep the snapshot and .env out of deployment packages.

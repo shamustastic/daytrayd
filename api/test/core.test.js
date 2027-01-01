@@ -23,10 +23,10 @@ test('results compare valid same-session IEX prices and preserve flat and unknow
   assert.equal(classify(10, NaN), 'unknown');
 });
 
-test('AI output must contain exactly 20 unique allowed symbols and explanations', () => {
-  const candidates = Array.from({ length: 20 }, (_, i) => ({ symbol: `S${i}` }));
+test('AI output must contain exactly 18 unique allowed symbols and explanations', () => {
+  const candidates = Array.from({ length: 18 }, (_, i) => ({ symbol: `S${i}` }));
   const ideas = candidates.map(({ symbol }) => ({ symbol, reason: 'Uncertain historical trend.' }));
-  assert.equal(validateIdeas(JSON.stringify({ ideas }), candidates).length, 20);
+  assert.equal(validateIdeas(JSON.stringify({ ideas }), candidates).length, 18);
   assert.throws(() => validateIdeas(JSON.stringify({ ideas: ideas.slice(1) }), candidates));
   assert.throws(() => validateIdeas(JSON.stringify({ ideas: ideas.map(() => ideas[0]) }), candidates));
   assert.throws(() => validateIdeas(JSON.stringify({ ideas: [{ symbol: 'INVALID', reason: 'A plausible explanation' }, ...ideas.slice(1)] }), candidates));

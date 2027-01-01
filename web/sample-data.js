@@ -1,3 +1,5 @@
+import { SYMBOLS } from './watchlist.js';
+
 const reasons = [
   'Example: recent price movement is shown for illustration only.',
   'Example: a hypothetical change in volume might warrant further research.',
@@ -6,8 +8,8 @@ const reasons = [
 ];
 
 function makePicks(previousSession) {
-  return Array.from({ length: 20 }, (_, index) => ({
-    symbol: `DEMO${String(index + 1).padStart(2, '0')}`,
+  return SYMBOLS.map((symbol, index) => ({
+    symbol,
     reason: reasons[index % reasons.length],
     market: {
       previousSession,
@@ -20,15 +22,14 @@ function makePicks(previousSession) {
 const today = {
   date: '2026-03-16',
   generatedAt: '2026-03-16T12:45:00Z',
-  dataLimitations: 'Fictional symbols, prices, and explanations. This is not market data.',
+  dataLimitations: 'Fictional prices, and explanations. This is not market data.',
   picks: makePicks('2026-03-13')
 };
 
 const outcomes = [
   ...Array(9).fill('winner'),
   ...Array(7).fill('loser'),
-  ...Array(2).fill('flat'),
-  ...Array(2).fill('loser')
+  ...Array(2).fill('flat')
 ];
 
 const yesterdayPicks = makePicks('2026-03-12').map((pick, index) => {

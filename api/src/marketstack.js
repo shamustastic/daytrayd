@@ -1,6 +1,6 @@
 import { SYMBOLS, classify, easternParts, summarize, validateDate } from './core.js';
 
-const watchlist = SYMBOLS.slice(0, 20);
+const watchlist = SYMBOLS;
 
 export async function importMarketstack(key, now = new Date()) {
   if (!key) throw new Error('Set MARKETSTACK_API_KEY in .env before the first import.');

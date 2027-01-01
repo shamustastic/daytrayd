@@ -1,10 +1,5 @@
-export const SYMBOLS = [
-  'AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'TSLA', 'AMD', 'INTC', 'NFLX',
-  'AVGO', 'CRM', 'ADBE', 'ORCL', 'PLTR', 'UBER', 'ABNB', 'SHOP', 'COIN', 'HOOD',
-  'JPM', 'BAC', 'GS', 'V', 'MA', 'PYPL', 'WMT', 'COST', 'TGT', 'HD',
-  'DIS', 'NKE', 'SBUX', 'MCD', 'BA', 'CAT', 'GE', 'XOM', 'CVX', 'OXY',
-  'LLY', 'JNJ', 'PFE', 'MRK', 'UNH', 'ABBV', 'T', 'VZ', 'GM', 'F'
-];
+import { SYMBOLS } from '../../web/watchlist.js';
+export { SYMBOLS };
 
 export function easternParts(date = new Date()) {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -35,7 +30,7 @@ export function summarize(picks) {
 
 export function validateIdeas(content, candidates) {
   const parsed = JSON.parse(content);
-  if (!Array.isArray(parsed.ideas) || parsed.ideas.length !== 20) throw new Error('AI must return exactly 20 ideas.');
+  if (!Array.isArray(parsed.ideas) || parsed.ideas.length !== SYMBOLS.length) throw new Error('AI must return one idea per watchlist symbol.');
   const allowed = new Set(candidates.map(candidate => candidate.symbol));
   const seen = new Set();
   return parsed.ideas.map(idea => {
