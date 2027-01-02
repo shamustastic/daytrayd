@@ -96,3 +96,25 @@ Run `npm run forecast` to reproduce the fixed 2024–2026 experiment. It downloa
 For each 2026 observation, look back 252 prior records for that symbol. Compare one-day returns, five-day returns scaled by the square root of five, and five-day average high-low range divided by close. Use Euclidean distance and the 40 closest previous examples. Apply their median next-session return to the latest close. The 4th and 37th ordered returns provide an exploratory range. Reject invalid prices and split days in labels or input windows. Missing entire dates require separate calendar verification.
 
 The 726 paired observations had mean absolute percentage error of 1.6654% versus 1.6362% for the prior close. The range covered 73.6% of outcomes. Thirty observations were skipped. The model underperformed on each symbol. Keep the previous close as the daily benchmark. The 19 December observations with active 08:30 bars are exploratory only. These historical snapshots do not verify original publication times or revisions. Reserve new dates for validation before changing trade selection.
+
+## Exploratory replay
+
+Run `npm run replay:sample` with the verified FirstRate archive at `.research/ticks.zip`.
+The local `.research/strategy-study.json` contains plans, fills, outcomes and equal-weight percentage returns.
+The 59 settings vary one parameter at a time around 0.5%, 1% and 2.5% midpoint discounts.
+Discounts and fixed stop distances are basis points. A null gain uses the premarket midpoint as target.
+An ATR multiple overrides stopBps. Expiry is minutes after open and liquidation is minutes before
+scheduled close. Both limits require trade-through of the quoted price. Assume one cent of
+slippage per share subject to limits, 100 ms stop latency and zero commissions.
+
+The January 3, 2022 sample is for debugging only. At a 1% discount and 1.5% stop,
+MSFT returned −21, −22, −17 and +58 cents per share at 2, 3, 3:30 and 3:55 PM ET.
+Keep the original baseline frozen. Reserve later sessions for validation before tuning.
+Do not treat variants on the same two stocks as independent observations.
+
+For additional normalized samples, pass study() the last 15 consecutive completed daily bars
+as history (ascending close timestamps at in Unix milliseconds, high/low/close in consistent cents)
+and the first eligible next-session bid in cents as nextOpenBid. The adapter must verify session
+continuity and corporate actions. OvernightNet (JSON key overnightNet) compares a timed sale with
+holding unprotected from that deadline until the next open, excluding financing and dividends.
+Missing history blocks ATR trials and missing bids leave overnight comparisons null.

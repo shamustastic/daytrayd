@@ -9,12 +9,12 @@ export function replay(plan, session, events, options = {}) {
   };
   const { limitMode, fee, slippage, latencyMs } = assumptions;
   const positive = n => Number.isSafeInteger(n) && n > 0;
-  const liquidateAt = close - 300000;
+  const liquidateAt = plan.liquidateAt ?? close - 300000;
   if (![stop, entry, target].every(positive) || !(stop < entry && entry < target)) {
     throw new Error('Expected positive cent prices with stop < entry < target.');
   }
-  if (![publishedAt, open, expiresAt, close].every(Number.isSafeInteger) ||
-      !(publishedAt < open && open < expiresAt && expiresAt < liquidateAt)) {
+  if (![publishedAt, open, expiresAt, liquidateAt, close].every(Number.isSafeInteger) ||
+      !(publishedAt < open && open < expiresAt && expiresAt < liquidateAt && liquidateAt < close)) {
     throw new Error('Invalid session or plan deadlines.');
   }
   if (!['through', 'touch'].includes(limitMode) ||
