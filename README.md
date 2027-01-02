@@ -90,3 +90,11 @@ Put `MARKETSTACK_API_KEY=your_key` in the ignored root `.env` file. Run `npm run
 The first run caches prices in `.research/ai18.json` and requests 42 calendar days through yesterday Eastern for the 18 AI watchlist symbols. The [Marketstack API](https://marketstack.com/documentation) counts each symbol separately. Budget 18 of the [free plan's 100 monthly requests](https://marketstack.com/pricing/) per import. Restarts and page loads reuse the ignored local snapshot. Stop the server and run `npm run marketstack -- --refresh` to replace it explicitly. A failed import preserves the previous snapshot.
 
 Use this only for private noncommercial development. These are fixed watchlist results, not historical AI selections. The production scheduler, news and calendar still use Alpaca. Keep the snapshot and .env out of deployment packages.
+
+### Private daily model history
+
+The morning scheduler stores a separate experimental model and its forecasts in the private input snapshot. It uses the latest earlier review, starting at equal weights. The public AI summaries and price history do not use these weights.
+
+After results are complete, the scheduler creates one private `research/peer-momentum-v1/YYYY-MM-DD.json` blob per published session. Read `change` and `why` for the English history. Each record links to its morning snapshot and previous review and includes the current and next models. The next morning uses the revised version automatically. If prices are still incomplete at the 8 PM Eastern retry, the review explains the exclusion. A missed final run can leave a gap.
+
+The two estimates of today's open-to-close percentage change are the stock's previous session change and the mean of its watchlist peers' changes in the same group, excluding itself. Average absolute errors are measured in percentage points across stocks and then sessions. Every 20 complete sessions, move five percentage points toward the factor with lower error if the gap is at least 0.10 percentage points, keeping each weight between 20% and 80%. These are experimental defaults. A smaller individual error does not guarantee an improved blend. Use a new storage prefix for incompatible changes to the model or evaluation rule.

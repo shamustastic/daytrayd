@@ -1,3 +1,4 @@
+import { snapshotResearch, saveReview } from './research.js';
 import { easternParts, evaluate, summarize, timeMinutes } from './core.js';
 
 const picksPath = date => `picks/${date}.json`;
@@ -34,6 +35,7 @@ export async function runScheduler(deps, now = new Date()) {
       picks: ideas.map(idea => ({ ...idea, market: sources.get(idea.symbol) }))
     };
     const stored = await deps.writeJson(inputPath, {
+      research: await snapshotResearch(deps, date, candidates),
       date, collectedAt: now.toISOString(), candidates,
       promptVersion: document.promptVersion,
       rankingGuidance: process.env.IDEAS_PROMPT || null,
@@ -50,7 +52,10 @@ export async function runScheduler(deps, now = new Date()) {
 
   if (minutes < timeMinutes(session.close) + 20) return 'waiting for session close';
   const previous = await deps.readJson(resultsPath(date));
-  if (previous && previous.counts.unknown === 0) return 'results already complete';
+  if (previous && previous.counts.unknown === 0) {
+    await saveReview(deps, existing, previous, now);
+    return 'results already complete';
+  }
   const bars = await deps.dailyBars(date, existing.picks.map(pick => pick.symbol));
   const results = evaluate(existing.picks, bars, date, now);
   if (previous) {
@@ -59,5 +64,6 @@ export async function runScheduler(deps, now = new Date()) {
     results.counts = summarize(results.picks);
   }
   await deps.writeJson(resultsPath(date), results);
+  if (!results.counts.unknown || minutes === 20 * 60) await saveReview(deps, existing, results, now);
   return `Recorded ${date} results; ${results.counts.unknown} unknown.`;
 }

@@ -130,12 +130,12 @@ footer{border-top:1px solid var(--line);padding:36px max(36px,calc((100vw - 1148
   .session {display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding:8px 0}
   .session td {padding:6px;border:none}
   .session td:nth-child(2) {text-align:right}
-  .session td:nth-child(2)::before {content:'Win rate ';font-size:11px;color:#52695a}
+  .session td:nth-child(2)::before {content:'% up ';font-size:11px;color:#52695a}
   .rate-bar {width:94px;margin-left:auto}
   .outcomes {padding:0;align-items:flex-start}
   .outcomes strong {position:static;width:100%;margin-bottom:4px}
-  .session td:nth-child(3) strong::before {content:'Winners · '}
-  .session td:last-child strong::before {content:'Losers · '}
+  .session td:nth-child(3) strong::before {content:'Up · '}
+  .session td:last-child strong::before {content:'Down or flat · '}
   .prices td,.prices th {padding:7px 3px;font-size:11px}
 }
 
@@ -150,3 +150,10 @@ footer{border-top:1px solid var(--line);padding:36px max(36px,calc((100vw - 1148
 @media(max-width:600px) {
   .group-filters button {font-size:12px;padding:9px 10px}
 }
+
+.levels {display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px;font-variant-numeric:tabular-nums}
+.levels div {padding:12px 3px;text-align:center;border-radius:10px;background:#eef2f5;color:#405663}
+.levels div:nth-child(2) {background:#e5f0e5;color:#214e37}
+.levels span,.levels small {display:block;font-size:11px}
+.levels span {font-weight:650}
+.levels strong {display:block;font-size:clamp(16px,4vw,21px);margin:5px 0}

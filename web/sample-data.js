@@ -22,8 +22,13 @@ function makePicks(previousSession) {
 const today = {
   date: '2026-03-16',
   generatedAt: '2026-03-16T12:45:00Z',
-  dataLimitations: 'Fictional prices, and explanations. This is not market data.',
-  picks: makePicks('2026-03-13')
+  dataLimitations: 'These levels illustrate a price range. They are hypothetical, and no trades are simulated or recorded.',
+  picks: makePicks('2026-03-13').map((pick, index) => {
+    const upper = index === 0 ? 2000 : pick.market.previousClose * 100;
+    const reference = Math.round(upper * 0.975);
+    const lower = index === 0 ? 1850 : Math.round(reference * 0.985);
+    return { ...pick, market: { ...pick.market, previousClose: upper / 100 }, levels: { lower, reference, upper } };
+  })
 };
 
 const outcomes = [

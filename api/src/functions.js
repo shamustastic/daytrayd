@@ -56,7 +56,7 @@ app.timer('marketScheduler', {
   schedule: '0 */15 * * * *',
   handler: async (_timer, context) => {
     const message = await runScheduler({
-      readJson, writeJson, calendar, marketInputs, generateIdeas, dailyBars, clock: () => new Date()
+      listDates, readJson, writeJson, calendar, marketInputs, generateIdeas, dailyBars, clock: () => new Date()
     });
     context.log(message);
   }

@@ -17,15 +17,21 @@ const pages = {
   },
   yesterday: {
     title: 'The day, in <em>hindsight.</em>',
-    description: 'A look back at the previous session’s ideas and how their prices moved.',
-    kicker: 'THE FOLLOW-THROUGH', heading: 'Yesterday’s results'
+    description: 'Compare opening and closing prices from the previous market session.',
+    kicker: 'PRICE CHANGES', heading: 'Yesterday’s prices'
   },
   history: {
-    title: 'Keeping an honest <em>record.</em>',
-    description: 'A session-by-session view of the outcomes, including the days that didn’t go to plan.',
-    kicker: 'THE TRACK RECORD', heading: 'Past sessions'
+    title: 'Market <em>history.</em>',
+    description: 'Explore how prices moved from open to close across the watchlist.',
+    kicker: 'DAILY PRICE CHANGES', heading: 'Past sessions'
   }
 };
+
+if (isSample) Object.assign(pages.today, {
+  title: 'Premarket <em>price study.</em>',
+  description: 'Compare fictional price levels across the AI watchlist. Each percentage measures the distance from the reference price.',
+  heading: 'Sample price levels', kicker: '18 STOCKS · FICTIONAL DATA'
+});
 
 const $ = selector => document.querySelector(selector);
 if (marketstack) {
@@ -36,7 +42,7 @@ if (marketstack) {
   $('nav [data-page="today"]').textContent = 'Watchlist';
   $('nav [data-page="yesterday"]').textContent = 'Latest session';
   pages.today.kicker = 'MARKETSTACK · DAILY CLOSES';
-  Object.assign(pages.yesterday, { title: 'Latest saved session', description: 'Open and close prices for the fixed watchlist.', heading: 'Session results' });
+  Object.assign(pages.yesterday, { title: 'Latest saved session', description: 'Open and close prices for the fixed watchlist.', heading: 'Session prices' });
   Object.assign(pages.history, { title: 'Watchlist history', description: 'Daily open-to-close results for the same 18 companies.', kicker: 'MARKETSTACK' });
 }
 const element = (tag, className, text) => {
@@ -66,7 +72,7 @@ function outcome({ result }) {
 
 function summary(picks) {
   const wrapper = element('div', 'summary');
-  for (const [label, key] of [['Winners', 'winner'], ['Losers', 'loser']]) {
+  for (const [label, key] of [['Up', 'winner'], ['Down or flat', 'loser']]) {
     const item = element('div', 'summary-item ' + key);
     item.append(element('span', '', label), element('strong', '', String(picks.filter(pick => outcome(pick) === key).length)));
     wrapper.append(item);
@@ -82,6 +88,18 @@ function appendCard(list, className) {
   return card;
 }
 
+function sampleLevels({ lower, reference, upper }) {
+  const levels = element('div', 'levels');
+  for (const [label, value] of [['Lower level', lower], ['Reference', reference], ['Upper level', upper]]) {
+    const cell = element('div');
+    const percent = (value - reference) / reference * 100;
+    cell.append(element('span', '', label), element('strong', '', price(value / 100)),
+      element('small', '', percent ? (percent > 0 ? '+' : '') + percent.toFixed(2) + '%' : 'Baseline'));
+    levels.append(cell);
+  }
+  return levels;
+}
+
 function renderIdeas(data, isYesterday) {
   const content = $('#content');
   $('#updated').textContent = `${isSample ? 'Sample session' : 'Session'}: ${formatDate(data.date)}\n${marketstack ? 'Imported' : 'Generated'}: ${formatTime(data.generatedAt)}`;
@@ -89,8 +107,8 @@ function renderIdeas(data, isYesterday) {
     content.append(summary(data.picks));
     const note = element('p', 'reason', data.results
       ? isSample
-        ? 'Fictional open and close prices demonstrate how outcomes are counted.'
-        : marketstack ? 'Marketstack daily prices. Flat closes count as losses.'
+        ? 'Fictional prices show the change from open to close.'
+        : marketstack ? 'Marketstack daily prices.'
         : `IEX daily-bar open vs. close; evaluated ${formatTime(data.results.evaluatedAt)}. Not official consolidated prices.`
       : 'Results are not available yet.');
     content.append(note);
@@ -115,7 +133,8 @@ function renderIdeas(data, isYesterday) {
     symbol.append(element('small', '', company.name));
     const detail = element('div', 'detail');
     detail.append(element('p', 'reason', company.role));
-    if (!marketstack) detail.append(element('p', 'reason', pick.reason));
+    if (isSample && !isYesterday) detail.append(sampleLevels(pick.levels));
+    else if (!marketstack) detail.append(element('p', 'reason', pick.reason));
     if (pick.market?.headlines?.length) {
       const sources = element('div', 'sources');
       pick.market.headlines.forEach(item => {
@@ -137,7 +156,7 @@ function renderIdeas(data, isYesterday) {
     const market = element('div', 'market');
     if (isYesterday) {
       const result = outcome(pick);
-      if (result) market.append(element('span', 'badge ' + result, result));
+      if (result) market.append(element('span', 'badge ' + result, pick.close > pick.open ? 'Up' : pick.close < pick.open ? 'Down' : 'Flat'));
       market.append(element('strong', '', `${price(pick.open)} → ${price(pick.close)}`));
       market.append(document.createTextNode(isSample ? 'Sample open → close' : marketstack ? 'Marketstack open → close' : 'IEX open → close'));
     } else {
@@ -180,7 +199,7 @@ function renderHistory(data) {
   const stats = element('div', 'history-stats');
   const table = element('table', 'history');
   const header = table.createTHead().insertRow();
-  for (const label of ['Date', 'Win rate', 'Winners', 'Losers']) header.append(element('th', '', label));
+  for (const label of ['Date', '% up', 'Up', 'Down or flat']) header.append(element('th', '', label));
   const body = table.createTBody();
   const dateFormat = new Intl.DateTimeFormat('en-US', {
     month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC'
@@ -231,14 +250,14 @@ function renderHistory(data) {
     };
   }
   for (const [label, value] of [
-    ['Overall win rate', winRate(wins, losses)], ['Winners', wins], ['Losers', losses], ['Trading days', data.length]
+    ['% up overall', winRate(wins, losses)], ['Up', wins], ['Down or flat', losses], ['Trading days', data.length]
   ]) {
     const stat = element('div', '', label);
     stat.append(element('strong', '', String(value)));
     stats.append(stat);
   }
   content.append(stats, table, element('p', 'reason',
-    'Select a date for prices and percentage changes. Flat closes count as losses. Missing prices are excluded from win rates.' +
+    'Select a date for prices and percentage changes. % up is the share of stocks that rose from open to close, excluding missing prices.' +
     (isSample || marketstack ? '' : ' IEX daily prices may differ from consolidated prices.')));
 }
 
@@ -310,9 +329,9 @@ async function navigate() {
     if ((location.hash.slice(1) || 'today') !== page) return;
     if (!data || (Array.isArray(data) && data.length === 0)) {
       showStatus(page === 'today'
-        ? 'No ideas have been published for today. This can happen on market holidays or when data or AI services are unavailable.'
+        ? 'No observations have been published for today. This can happen on market holidays or when data or AI services are unavailable.'
         : page === 'yesterday'
-          ? 'No ideas were published for the previous market session.'
+          ? 'No observations were published for the previous market session.'
           : 'No previous sessions have been published yet.');
       return;
     }
